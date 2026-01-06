@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>User Dashboard - EV Charging System</title>
+  <link rel="stylesheet" href="dashboard.css">
+</head>
+<body>
+
+<style>
+
+body {
+  font-family: Arial, sans-serif;
+  margin: 0;
+  padding: 0;
+  color: #333;
+  background-color: #f4f4f9;
+}
+
+header {
+  background-color: #0073e6;
+  color: #fff;
+  padding: 15px;
+  text-align: center;
+}
+
+header nav a {
+  color: #fff;
+  margin: 0 10px;
+  text-decoration: none;
+}
+
+main {
+  padding: 20px;
+}
+
+.section {
+  background-color: #fff;
+  border-radius: 5px;
+  padding: 15px;
+  margin-bottom: 20px;
+  box-shadow: 0 0 10px rgba(0, 0, 0, 0.1);
+}
+
+.section h2 {
+  color: #0073e6;
+}
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+}
+
+table, th, td {
+  border: 1px solid #ddd;
+}
+
+th, td {
+  padding: 10px;
+  text-align: left;
+}
+
+th {
+  background-color: #0073e6;
+  color: white;
+}
+
+#stop-charge-btn {
+  background-color: #ff4d4d;
+  color: white;
+  border: none;
+  padding: 8px 16px;
+  border-radius: 5px;
+  cursor: pointer;
+}
+
+#stop-charge-btn:hover {
+  background-color: #ff3333;
+}
+
+</style>
+
+  <header>
+    <h1>Welcome, <span id="username">User</span></h1>
+    <nav>
+      <a href="Home.html.html">Home</a>
+      <a href="locator.html">Stations</a>
+      <a href="logout.php">Logout</a>
+    </nav>
+  </header>
+
+  <main>
+    <section class="dashboard">
+      <!-- User Information Section -->
+      <div class="section" id="user-info">
+        <h2>User Information</h2>
+        <p><strong>Name:</strong> <span id="user-name">Loading...</span></p>
+        <p><strong>Email:</strong> <span id="user-email">Loading...</span></p>
+        <p><strong>Account Balance:</strong> $<span id="user-balance">Loading...</span></p>
+      </div>
+
+      <!-- Current Charging Status Section -->
+      <div class="section" id="charging-status">
+        <h2>Current Charging Status</h2>
+        <p><strong>Station:</strong> <span id="station-id">Not connected</span></p>
+        <p><strong>Status:</strong> <span id="charge-status">Idle</span></p>
+        <p><strong>Charge Level:</strong> <span id="charge-level">0%</span></p>
+        <button id="stop-charge-btn" onclick="stopCharging()">Stop Charging</button>
+      </div>
+
+      <!-- Historical Charging Sessions Section -->
+      <div class="section" id="history">
+        <h2>Charging History</h2>
+        <table>
+          <thead>
+            <tr>
+              <th>Session ID</th>
+              <th>Date</th>
+              <th>Station</th>
+              <th>Duration</th>
+              <th>Cost</th>
+            </tr>
+          </thead>
+          <tbody id="history-data">
+            <!-- Historical data will be dynamically added here -->
+          </tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    <p>&copy; 2024 Smart EV Charging Management System</p>
+  </footer>
+
+  <script src="dashboard.js">
+
+document.addEventListener("DOMContentLoaded", () => {
+  // Fetch user information and populate the dashboard
+  fetchUserInfo();
+  fetchChargingStatus();
+  fetchChargingHistory();
+});
+
+function fetchUserInfo() {
+  // Placeholder for fetching user info from the backend
+  // Replace with an actual AJAX/fetch request
+  const userInfo = {
+    name: "Jane Doe",
+    email: "jane.doe@example.com",
+    balance: 20.5
+  };
+
+  // Populate fields
+  document.getElementById("user-name").textContent = userInfo.name;
+  document.getElementById("user-email").textContent = userInfo.email;
+  document.getElementById("user-balance").textContent = userInfo.balance.toFixed(2);
+}
+
+function fetchChargingStatus() {
+  // Placeholder for fetching current charging status from the backend
+  // Replace with an actual AJAX/fetch request
+  const chargingStatus = {
+    stationId: "Station-123",
+    status: "Charging",
+    chargeLevel: 65
+  };
+
+  // Populate fields
+  document.getElementById("station-id").textContent = chargingStatus.stationId;
+  document.getElementById("charge-status").textContent = chargingStatus.status;
+  document.getElementById("charge-level").textContent = `${chargingStatus.chargeLevel}%`;
+}
+
+function fetchChargingHistory() {
+  // Placeholder for fetching historical charging data from the backend
+  // Replace with an actual AJAX/fetch request
+  const historyData = [
+    { sessionId: "001", date: "2024-11-01", station: "Station-123", duration: "45 mins", cost: "$4.50" },
+    { sessionId: "002", date: "2024-10-29", station: "Station-124", duration: "30 mins", cost: "$3.00" }
+  ];
+
+  const historyTable = document.getElementById("history-data");
+  historyData.forEach((session) => {
+    const row = document.createElement("tr");
+    row.innerHTML = `
+      <td>${session.sessionId}</td>
+      <td>${session.date}</td>
+      <td>${session.station}</td>
+      <td>${session.duration}</td>
+      <td>${session.cost}</td>
+    `;
+    historyTable.appendChild(row);
+  });
+}
+
+function stopCharging() {
+  // Placeholder function to handle stopping the charging process
+  // Replace with an actual AJAX/fetch request to backend server
+  alert("Charging session stopped.");
+  document.getElementById("charge-status").textContent = "Stopped";
+  document.getElementById("charge-level").textContent = "N/A";
+}
+
+  </script>
+</body>
+</html>

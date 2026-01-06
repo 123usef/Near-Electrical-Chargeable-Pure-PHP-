@@ -1,0 +1,261 @@
+<?php
+session_start();
+
+// Check if user is logged in and is an admin
+if (!isset($_SESSION['user_id']) || $_SESSION['role'] !== 'admin') {
+    header('Location: login.php');
+    exit;
+}
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Admin Dashboard</title>
+    <link rel="stylesheet" href="styles.css">
+    <style>
+        /* General Styles */
+        body {
+            font-family: Arial, sans-serif;
+            margin: 0;
+            display: flex;
+        }
+
+        /* Sidebar Styles */
+        .sidebar {
+            width: 250px;
+            background-color: #333;
+            color: white;
+            height: 100vh;
+            position: fixed;
+            padding-top: 20px;
+        }
+
+        .sidebar a {
+            display: block;
+            color: white;
+            padding: 15px;
+            text-decoration: none;
+        }
+
+        .sidebar a:hover {
+            background-color: #575757;
+        }
+
+        /* Main Content Styles */
+        .main-content {
+            margin-left: 250px;
+            padding: 20px;
+            width: calc(100% - 250px);
+        }
+
+        .card {
+            background-color: #f1f1f1;
+            padding: 20px;
+            margin-bottom: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
+        }
+
+        .card h3 {
+            margin-top: 0;
+        }
+
+        /* Button Styles */
+        .btn {
+            padding: 10px 20px;
+            margin: 10px 0;
+            background-color: #4CAF50;
+            color: white;
+            border: none;
+            cursor: pointer;
+        }
+
+        .btn:hover {
+            background-color: #45a049;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th, td {
+            padding: 10px;
+            border: 1px solid #ddd;
+            text-align: left;
+        }
+
+        th {
+            background-color: #333;
+            color: white;
+        }
+    </style>
+</head>
+<body>
+    <!-- Sidebar Navigation -->
+    <div class="sidebar">
+        <h2>Admin Dashboard</h2>
+        <a href="#" onclick="showSection('stations')">Manage Stations</a>
+        <a href="#" onclick="showSection('users')">Manage Users</a>
+        <a href="#" onclick="showSection('alerts')">System Alerts</a>
+        <a href="logout.php">Logout</a>
+    </div>
+
+    <!-- Main Content Area -->
+    <div class="main-content">
+        <!-- Stations Management -->
+        <div id="stations" class="card">
+            <h3>Manage Stations</h3>
+            <form id="add-station-form">
+                <input type="text" name="station_name" placeholder="Station Name" required>
+                <input type="text" name="location" placeholder="Location" required>
+                <button type="submit" class="btn">Add Station</button>
+            </form>
+
+            <script>
+              document.getElementById('add-station-form').addEventListener('submit', function (e) {
+                e.preventDefault(); // Prevent default form submission
+                const formData = new FormData(this);
+            
+                fetch('add_station.php', {
+                  method: 'POST',
+                  body: formData,
+                })
+                  .then(response => response.json())
+                  .then(data => {
+                    if (data.success) {
+                      alert('Station added successfully!');
+                      this.reset(); // Clear form inputs
+                      fetchStations(); // Refresh the station list
+                    } else {
+                      alert('Error adding station: ' + data.message);
+                    }
+                  })
+                  .catch(error => {
+                    console.error('Error:', error);
+                    alert('An unexpected error occurred.');
+                  });
+              });
+            
+              function fetchStations() {
+                fetch('fetch_stations.php')
+                  .then(response => response.text())
+                  .then(data => {
+                    document.getElementById('stations-table').innerHTML = data;
+                  });
+              }
+            
+              // Initial fetch to display existing stations
+              fetchStations();
+            </script>
+            
+            <div id="stations-table"></div>
+        </div>
+
+        <!-- Users Management -->
+        <div id="users" class="card" style="display:none;">
+            <h3>Manage Users</h3>
+            <div id="users-table"></div>
+        </div>
+
+        <!-- System Alerts -->
+        <div id="alerts" class="card" style="display:none;">
+            <h3>System Alerts</h3>
+            <form id="send-alert-form">
+                <textarea name="alert_message" rows="4" placeholder="Enter alert message" required></textarea>
+                <button type="submit" class="btn">Send Alert</button>
+            </form>
+            <div id="alerts-table"></div>
+        </div>
+    </div>
+
+    <script>
+        function showSection(sectionId) {
+            document.getElementById('stations').style.display = 'none';
+            document.getElementById('users').style.display = 'none';
+            document.getElementById('alerts').style.display = 'none';
+            document.getElementById(sectionId).style.display = 'block';
+        }
+
+        // Fetch stations data
+        function fetchStations() {
+            fetch('fetch_stations.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('stations-table').innerHTML = data;
+                });
+        }
+
+        // Fetch users data
+        function fetchUsers() {
+            fetch('fetch_users.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('users-table').innerHTML = data;
+                });
+        }
+
+        // Fetch alerts data
+        function fetchAlerts() {
+            fetch('fetch_alerts.php')
+                .then(response => response.text())
+                .then(data => {
+                    document.getElementById('alerts-table').innerHTML = data;
+                });
+        }
+
+        // Add station form submission
+        document.getElementById('add-station-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            fetch('add_station.php', {
+                method: 'POST',
+                body: new FormData(this)
+            }).then(() => fetchStations());
+        });
+        renderTimeSlots(response) {
+            if (!response.success) {
+                this.timeSlotsGrid.innerHTML = `<div class="error">${response.error}</div>`;
+                return;
+            }
+            
+            this.timeSlotsGrid.innerHTML = '';
+            response.slots.forEach(slot => {
+                const timeSlot = document.createElement('button');
+                timeSlot.className = `time-slot ${slot.is_available ? 'available' : 'unavailable'}`;
+                timeSlot.textContent = `${slot.start_time} - ${slot.end_time}`;
+                timeSlot.dataset.startTime = slot.start_time;
+                timeSlot.dataset.endTime = slot.end_time;
+                
+                if (slot.is_available) {
+                    timeSlot.addEventListener('click', () => this.handleSlotSelect(timeSlot));
+                }
+                
+                this.timeSlotsGrid.appendChild(timeSlot);
+            });
+        }
+        // Send alert form submission
+        document.getElementById('send-alert-form').addEventListener('submit', function(e) {
+            e.preventDefault();
+            fetch('send_alert.php', {
+                method: 'POST',
+                body: new FormData(this)
+            }).then(() => fetchAlerts());
+        });
+        handleBookingResponse(data) {
+            if (data.success) {
+                alert('Booking successful! Your session ID is: ' + data.data.sessionId);
+                window.location.href = `charging_details.php?session=${data.data.sessionId}`;
+            } else {
+                alert('Booking failed: ' + data.message);
+                this.setConfirmButtonState(false);
+            }
+        }
+        // Initial data fetch
+        fetchStations();
+        fetchUsers();
+        fetchAlerts();
+    </script>
+</body>
+</html>

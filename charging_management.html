@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Charging Session Management</title>
+  <link rel="stylesheet" href="styles.css">
+  <style>
+    /* Basic styling */
+    .navbar {
+      background-color: #333;
+      padding: 10px;
+      text-align: center;
+    }
+    .navbar a {
+      color: white;
+      padding: 14px 20px;
+      text-decoration: none;
+    }
+    #charging-section {
+      padding: 20px;
+      text-align: center;
+    }
+    .btn {
+      padding: 10px 20px;
+      margin: 10px;
+      cursor: pointer;
+    }
+    .btn-start { background-color: green; color: white; }
+    .btn-stop { background-color: red; color: white; }
+    .session-data {
+      font-size: 18px;
+      margin: 10px 0;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <a href="index.html">Home</a>
+    <a href="locator.html">Charging Station Locator</a>
+    <a href="charging_management.html">Charging Session Management</a>
+  </div>
+
+  <!-- Charging Session Management Section -->
+  <div id="charging-section">
+    <h2>Charging Session Management</h2>
+    <div class="session-data" id="session-status">No active charging session</div>
+    <button class="btn btn-start" onclick="startCharging()">Start Charging</button>
+    <button class="btn btn-stop" onclick="stopCharging()">Stop Charging</button>
+  </div>
+
+  <script>
+    const userId = 1;  // Assuming a user ID for this example
+
+    function startCharging() {
+      fetch('start_charging.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `user_id=${userId}&station_id=1`  // Set a station ID as needed
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('session-status').innerText = data.message;
+          fetchChargingData();  // Refresh data
+        } else {
+          alert('Failed to start charging');
+        }
+      });
+    }
+
+    function stopCharging() {
+      fetch('stop_charging.php', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+        body: `session_id=1`  // Use actual session ID here
+      })
+      .then(response => response.json())
+      .then(data => {
+        if (data.success) {
+          document.getElementById('session-status').innerText = data.message;
+          fetchChargingData();  // Refresh data
+        } else {
+          alert('Failed to stop charging');
+        }
+      });
+    }
+
+    function fetchChargingData() {
+      fetch(`get_charging_data.php?user_id=${userId}`)
+        .then(response => response.json())
+        .then(data => {
+          if (data && data.status === 'In Progress') {
+            document.getElementById('session-status').innerText = `Charging in progress at station ${data.station_id}. Started at ${data.start_time}`;
+          } else {
+            document.getElementById('session-status').innerText = "No active charging session";
+          }
+        });
+    }
+
+    // Initial fetch to display any existing session
+    fetchChargingData();
+  </script>
+
+</body>
+</html>
